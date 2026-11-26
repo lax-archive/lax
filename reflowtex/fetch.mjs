@@ -11,8 +11,7 @@
 //
 //   1. clone the source into checkout/ (gitignored) and detach at the rev;
 //   2. install the hash-pinned Python env into venv/ (gitignored) from
-//      requirements.lock; the venv is reused while the lock's hash matches
-//      its stamp;
+//      requirements.lock; reuse a matching venv after checking its compiled modules;
 //   3. regenerate latex_pb2.py from the fork's schema into checkout/build/
 //      with grpcio-tools' bundled protoc (never apt protoc, and never at
 //      pipeline run time — the fork's _ensure_pb2 is verify-only);
@@ -124,13 +123,16 @@ const stampFile = path.join(venvDir, ".requirements-lock-sha256");
 const venvCurrent =
   fs.existsSync(venvPython) &&
   fs.existsSync(stampFile) &&
-  fs.readFileSync(stampFile, "utf8").trim() === lockDigest;
+  fs.readFileSync(stampFile, "utf8").trim() === lockDigest &&
+  spawnSync(venvPython, ["-I", "-c", "import grpc_tools.protoc, google.protobuf, fontTools.ttLib"], {
+    stdio: "ignore",
+  }).status === 0;
 if (!venvCurrent) {
   fs.rmSync(venvDir, { recursive: true, force: true });
   run("python3", ["-m", "venv", venvDir]);
   run(venvPython, [
     "-m", "pip", "install", "--disable-pip-version-check", "--quiet",
-    "--require-hashes", "--requirement", lockFile,
+    "--cache-dir", path.join(here, "pip-cache"), "--require-hashes", "--requirement", lockFile,
   ]);
   fs.writeFileSync(stampFile, `${lockDigest}\n`);
 }

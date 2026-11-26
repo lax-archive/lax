@@ -119,7 +119,8 @@ obtains the fork at the rev pinned in
 the single source of truth; `fetch.mjs` parses that module), installs the
 hash-pinned Python environment into `venv/` from
 `requirements.lock` (`pip install --require-hashes`; the venv is reused
-while the lock is unchanged), regenerates `checkout/build/latex_pb2.py`
+while the lock matches and its modules load). CI caches pip downloads so each
+runner can install the locked wheels for its own Python interpreter. The script regenerates `checkout/build/latex_pb2.py`
 from the patched schema with grpcio-tools' bundled `protoc` (no apt
 protoc), verifies the result — both marker forms, both footnote forms
 (`NodeType.fnref`, `ItemKind.footnote_ref`), and `Paragraph.width` +

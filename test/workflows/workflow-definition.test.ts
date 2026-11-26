@@ -391,7 +391,7 @@ describe("submission workflow wiring", () => {
     expect(steps.some((step) => step.uses?.startsWith("actions/cache/save"))).toBe(false);
     // Two cache identities exist in the job, each keyed by reviewed inputs:
     // the host store by the environment row the gate selected plus a layout
-    // salt, the reflowtex encode venv by the hash-pinned requirements lock.
+    // salt, the ReflowTeX pip downloads by the hash-pinned requirements lock.
     // Nothing else.
     for (const step of steps) {
       if (step.uses?.startsWith("actions/cache/") !== true) continue;
@@ -399,7 +399,7 @@ describe("submission workflow wiring", () => {
         for (const cached of HOST_CACHE_PATHS) expect(step.with?.path).toContain(cached);
       } else {
         expect(step.with?.key).toContain("hashFiles('reflowtex/requirements.lock')");
-        expect(step.with?.path).toBe("reflowtex/venv");
+        expect(step.with?.path).toBe("reflowtex/pip-cache");
       }
     }
   });
@@ -420,7 +420,7 @@ describe("submission workflow wiring", () => {
     expect(JSON.stringify(comparison)).not.toContain("secrets.");
     const guardedNames = [
       "Static gate",
-      "Restore the reflowtex encode venv",
+      "Restore the ReflowTeX pip cache",
       "Fetch the pinned ReflowTeX fork",
       "Restore toolchain and warm mathlib workspace",
       "Provision the validation host",
@@ -452,7 +452,7 @@ describe("submission workflow wiring", () => {
     const gate = steps.find((step) => step.run === "node dist/submission-validation/run.js --gate");
     expect(gate?.id).toBe("gate");
     const cacheSteps = steps.filter(
-      (step) => step.uses?.startsWith("actions/cache/") === true && step.with?.path !== "reflowtex/venv",
+      (step) => step.uses?.startsWith("actions/cache/") === true && step.with?.path !== "reflowtex/pip-cache",
     );
     expect(cacheSteps.map((step) => step.uses?.split("@")[0])).toEqual([
       "actions/cache/restore",
@@ -490,14 +490,14 @@ describe("submission workflow wiring", () => {
     // failure. Its cache is maintained by trusted CI, so this job has no save
     // step and proceeds to the Lean restore after the fetch.
     const steps = requireJob(jobs, "validate").steps;
-    const restore = steps.find((step) => step.name === "Restore the reflowtex encode venv");
+    const restore = steps.find((step) => step.name === "Restore the ReflowTeX pip cache");
     const fetch = steps.find((step) => step.name === "Fetch the pinned ReflowTeX fork");
     for (const [name, step] of Object.entries({ restore, fetch })) {
       expect(step, name).toBeDefined();
       expect(step?.["continue-on-error"], name).toBe(true);
     }
     expect(fetch?.run).toContain("npm run reflowtex:fetch");
-    expect(steps.some((step) => step.name === "Save the reflowtex encode venv")).toBe(false);
+    expect(steps.some((step) => step.name === "Save the ReflowTeX pip cache")).toBe(false);
     const gate = steps.findIndex((step) => step.run === "node dist/submission-validation/run.js --gate");
     const leanRestore = steps.findIndex(
       (step) => step.uses?.startsWith("actions/cache/restore") === true && step.with?.key === GATE_CACHE_KEY,
@@ -1041,9 +1041,9 @@ describe("CI workflow wiring", () => {
     expect(test).toBeGreaterThan(fetch);
     // the fork e2es gate on the reference clone; the fetch step exports it
     expect(runs[fetch]).toContain("LAX_REFLOWTEX_SOURCE");
-    const venvCache = check.steps.find((step) => step.with?.path === "reflowtex/venv");
-    expect(venvCache?.uses?.startsWith("actions/cache")).toBe(true);
-    expect(venvCache?.with?.key).toContain("hashFiles('reflowtex/requirements.lock')");
+    const pipCache = check.steps.find((step) => step.with?.path === "reflowtex/pip-cache");
+    expect(pipCache?.uses?.startsWith("actions/cache")).toBe(true);
+    expect(pipCache?.with?.key).toContain("hashFiles('reflowtex/requirements.lock')");
   });
 
   it("keeps the test seams out of the smoke job", () => {
@@ -1257,7 +1257,7 @@ function expectEpochHostCache(job: WorkflowJob): void {
   expect(keyStep).toBeGreaterThanOrEqual(0);
   expect(job.steps[keyStep]?.id).toBe("host-key");
   const hostCache = job.steps.filter(
-    (step) => step.uses?.startsWith("actions/cache/") === true && step.with?.path !== "reflowtex/venv",
+    (step) => step.uses?.startsWith("actions/cache/") === true && step.with?.path !== "reflowtex/pip-cache",
   );
   expect(hostCache.map((step) => step.uses?.split("@")[0])).toEqual([
     "actions/cache/restore",

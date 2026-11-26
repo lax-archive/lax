@@ -143,11 +143,11 @@ jobs:
       # fetch ci.yml's smoke job and the validate job perform. Without it the
       # fixture reports a `web-toolchain` skip and the smoke asserts against
       # that, which is how the first admission run (2026-09-04) ended.
-      - name: Restore the reflowtex encode venv
+      - name: Restore the ReflowTeX pip cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: reflowtex/venv
-          key: lax-reflowtex-venv-v1-${{ runner.os }}-${{ hashFiles('reflowtex/requirements.lock') }}
+          path: reflowtex/pip-cache
+          key: lax-reflowtex-pip-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('reflowtex/requirements.lock') }}
       - name: Fetch the pinned ReflowTeX fork
         run: npm run reflowtex:fetch
       # The real thing: the container pipeline against real mathlib at the

@@ -186,14 +186,14 @@ jobs:
       # to a `web-toolchain` skip of the web view inside the validation,
       # never a failed job. The trusted CI jobs maintain this cache; this
       # read-only job restores it and can still rebuild locally on a miss.
-      - name: Restore the reflowtex encode venv
-        id: reflowtex-venv-cache
+      - name: Restore the ReflowTeX pip cache
+        id: reflowtex-pip-cache
         if: steps.metadata.outputs.metadata_only != 'true'
         continue-on-error: true
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: reflowtex/venv
-          key: lax-reflowtex-venv-v1-${{ runner.os }}-${{ hashFiles('reflowtex/requirements.lock') }}
+          path: reflowtex/pip-cache
+          key: lax-reflowtex-pip-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('reflowtex/requirements.lock') }}
       - name: Fetch the pinned ReflowTeX fork
         id: reflowtex-fetch
         if: steps.metadata.outputs.metadata_only != 'true'

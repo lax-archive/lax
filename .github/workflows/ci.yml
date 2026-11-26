@@ -109,11 +109,11 @@ jobs:
       # the venv install is hash-pinned (requirements.lock) and cached on the
       # lock, so a warm run only re-clones (~seconds). The fetch runs here
       # too so a cold venv is built on its own log line.
-      - name: Restore the reflowtex encode venv
+      - name: Restore the ReflowTeX pip cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: reflowtex/venv
-          key: lax-reflowtex-venv-v1-${{ runner.os }}-${{ hashFiles('reflowtex/requirements.lock') }}
+          path: reflowtex/pip-cache
+          key: lax-reflowtex-pip-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('reflowtex/requirements.lock') }}
       - name: Fetch the pinned ReflowTeX fork
         run: |
           pins="$(cat src/submission-validation/pins.ts)"
@@ -156,11 +156,11 @@ jobs:
       # host-side encode runs over the fetched ReflowTeX fork (the same
       # fetch the validate job performs); without it the fixture can only
       # report a `web-toolchain` skip, which the smoke asserts against.
-      - name: Restore the reflowtex encode venv
+      - name: Restore the ReflowTeX pip cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: reflowtex/venv
-          key: lax-reflowtex-venv-v1-${{ runner.os }}-${{ hashFiles('reflowtex/requirements.lock') }}
+          path: reflowtex/pip-cache
+          key: lax-reflowtex-pip-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('reflowtex/requirements.lock') }}
       - name: Fetch the pinned ReflowTeX fork
         run: npm run reflowtex:fetch
       # Same store, same identity, same rules as submission.yml's validate job

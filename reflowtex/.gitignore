@@ -3,6 +3,7 @@
 # checkout is AGPL upstream source; see README.md).
 checkout/
 venv/
+pip-cache/
 # The pinned PyMuPDF wheel, unpacked for the container's picture converter
 # (fetch.mjs step 5) — a linux/amd64 binary, reproduced by the fetch.
 pymupdf/
